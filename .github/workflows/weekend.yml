@@ -1,8 +1,11 @@
+# relance manuelle 2026-12-02 16:00
 name: Listes de départ liveffn (chaque jour)
 on:
   schedule:
     - cron: '47 16 * * *'
   workflow_dispatch:
+  push:
+    paths: ['.github/workflows/weekend.yml']
 permissions:
   contents: write
 concurrency:

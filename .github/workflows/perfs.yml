@@ -1,8 +1,11 @@
+# relance manuelle 2026-12-02 16:00
 name: Performances extraNat (chaque jour)
 on:
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:
+  push:
+    paths: ['.github/workflows/perfs.yml']
 permissions:
   contents: write
 concurrency:
