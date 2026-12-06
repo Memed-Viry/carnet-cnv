@@ -31,7 +31,7 @@ for (const id of ids) {
         if (m) { const nk = m[1].split(' '); for (let k = 1; k < nk.length && !sw; k++) sw = RK[norm(nk.slice(0, k).join(' ') + nk.slice(k).join(' ')) + m[2]] || null; } continue; }
       if (!sw || !tr.classList.contains('survol')) continue;
       const tds = [...tr.children]; const a = tds[1] && tds[1].querySelector('a'); if (!a) continue;
-      const lab = txt(a).replace(/ (Messieurs|Dames|Mixtes?)(?= |$)/, ''); const relay = /^\d+x/.test(lab); const tcell = tr.querySelector('td.temps'); if (!tcell) continue;
+      const lab = txt(a).replace(/ (Messieurs|Dames|Mixtes?)(?= |$)/, ''); const relay = /^\d+x/.test(lab); const tcell = tr.querySelector('td.temps, td.temps_sans_tps_passage'); // 50 m : pas de temps de passage if (!tcell) continue;
       const tA = tcell.querySelector('a') || tcell; const tStr = (tA.childNodes[0] ? tA.childNodes[0].textContent : txt(tcell)).trim();
       const t = sec(tStr); const place = txt(tr.querySelector('.resStructureDetailPlace'));
       const sp = [...tcell.querySelectorAll('td.split')].map(x => sec(txt(x)));
