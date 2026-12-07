@@ -1,5 +1,6 @@
 // Listes de départ liveffn des 8 prochains jours pour les nageurs suivis
 import { get, dom, txt, today, readApp, getConst, setConst, saveApp } from './lib.mjs';
+import { parseCalLive } from './calendrier_live.mjs';
 const L = 'https://www.liveffn.com/cgi-bin/';
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, '');
 const lines = h => { const d = dom(h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(tr|p|div|td|h\d|li)>/gi, '$&\n')); return (d.body ? d.body.textContent : '').split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean); };
@@ -23,6 +24,12 @@ for (const a of LD.querySelectorAll('a[href*="competition="]')) {
   const m = tx.match(/nageurs (.+?) Bassin de (\d+)m (.+?) (Régional|Départemental|National|International|Interrégional)/);
   comps[id] = { id, t: m ? m[1] : tx.slice(0, 80), b: m ? +m[2] : null, l: m ? m[3] : '', d1: iso(d1), d2: iso(d2) };
 }
+// complément : calendrier liveffn du mois (certaines compétitions n'apparaissent pas dans liste_live, ex. Carquefou 5/12/2026)
+{ const CH = await get(L + 'calendrier_live.php', { gap: 1000 }); if (CH) { let add = 0;
+  for (const c of Object.values(parseCalLive(CH))) { if (comps[c.id]) continue;
+    const e = new Date(new Date(c.d1 + 'T00:00:00').getTime() + 864e5).toLocaleDateString('sv-SE'); if (c.d2 < e) c.d2 = e; // 2e jour éventuel
+    if (new Date(c.d2 + 'T00:00:00') < t0 || new Date(c.d1 + 'T00:00:00') > lim) continue; comps[c.id] = c; add++; }
+  console.log('calendrier liveffn : +' + add + ' compétitions'); } }
 if (process.env.TEST_COMPS) { for (const k of Object.keys(comps)) delete comps[k]; for (const id of process.env.TEST_COMPS.split(',')) comps[id] = { id, t: 'TEST ' + id, b: 25, l: '', d1: today(), d2: today() }; }
 const out = { maj: today(), comps: [], e: {} };
 for (const id of Object.keys(comps)) {
